@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire Pré-Consultation — Apnée du Sommeil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0F2340;
+    --blue: #1A5FA8;
+    --blue-light: #E8F1FB;
+    --blue-mid: #C5D9F2;
+    --teal: #0D8A7C;
+    --teal-light: #E0F4F2;
+    --warm: #F7F5F0;
+    --sand: #EDE8DF;
+    --text: #1A1A2E;
+    --text-mid: #4A5568;
+    --text-soft: #8896A8;
+    --border: #D8E2EE;
+    --white: #FFFFFF;
+    --success: #0D8A7C;
+    --warning: #B45309;
+    --danger: #B91C1C;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(15,35,64,.08);
+    --shadow-lg: 0 8px 32px rgba(15,35,64,.12);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--warm);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--navy);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(15,35,64,.3);
+  }
+
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .header-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--blue);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-icon svg { width: 20px; height: 20px; }
+
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,.55);
+    margin-top: 1px;
+  }
+
+  .rgpd-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(13,138,124,.25);
+    border: 1px solid rgba(13,138,124,.4);
+    color: #6EDFD5;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .rgpd-tag svg { width: 11px; height: 11px; }
+
+  /* PROGRESS */
+  .progress-bar {
+    background: rgba(255,255,255,.08);
+    height: 3px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--teal);
+    transition: width .4s ease;
+  }
+
+  /* TABS */
+  .tabs-wrap {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+
+  .tabs {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+  }
+
+  .tab {
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-soft);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab:hover { color: var(--text-mid); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab.done { color: var(--teal); }
+  .tab.done::before { content: '✓'; font-size: 10px; }
+
+  /* MAIN */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 100px;
+  }
+
+  /* STEPS */
+  .step { display: none; animation: fadeIn .25s ease; }
+  .step.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* STEP HEADER */
+  .step-header {
+    margin-bottom: 28px;
+  }
+
+  .step-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 6px;
+  }
+
+  .step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--navy);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .step-desc {
+    font-size: 14px;
+    color: var(--text-mid);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* GRIDS */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .g1 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+  @media (max-width: 600px) {
+    .g2, .g3 { grid-template-columns: 1fr; }
+  }
+
+  /* FIELDS */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+
+  .field textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(26,95,168,.1);
+  }
+
+  /* CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--text-mid);
+    background: var(--white);
+    cursor: pointer;
+    transition: all .12s;
+    user-select: none;
+  }
+
+  .chip:hover { border-color: var(--blue-mid); background: var(--blue-light); color: var(--blue); }
+  .chip input { display: none; }
+  .chip.selected { background: var(--blue-light); border-color: var(--blue); color: var(--blue); font-weight: 500; }
+
+  /* EPWORTH TABLE */
+  .ep-table { width: 100%; border-collapse: collapse; }
+  .ep-table th { font-size: 11px; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: .05em; text-align: center; padding: 8px 6px; border-bottom: 1.5px solid var(--border); }
+  .ep-table th.tl { text-align: left; }
+  .ep-table td { padding: 10px 6px; border-bottom: 1px solid var(--sand); vertical-align: middle; }
+  .ep-table td.sit { font-size: 13px; color: var(--text); padding-right: 16px; line-height: 1.4; }
+  .ep-table td.sc { text-align: center; }
+  .ep-table tr:last-child td { border-bottom: none; }
+
+  .score-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all .12s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .score-btn.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* STOP-BANG */
+  .sb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--sand);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .sb-row:last-child { border-bottom: none; }
+  .sb-label { font-size: 13px; color: var(--text); line-height: 1.4; flex: 1; min-width: 200px; }
+  .sb-letter { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--blue); margin-right: 4px; }
+
+  /* SCORE CARD */
+  .score-card {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    gap: 16px;
+  }
+
+  .score-label-wrap { color: rgba(255,255,255,.6); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+  .score-value { font-family: 'DM Serif Display', serif; font-size: 32px; color: #fff; line-height: 1; margin-top: 4px; }
+  .score-denom { font-size: 14px; color: rgba(255,255,255,.4); margin-left: 4px; }
+
+  .score-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  .pill-neutral { background: rgba(255,255,255,.1); color: rgba(255,255,255,.5); }
+  .pill-ok { background: rgba(13,138,124,.25); color: #6EDFD5; }
+  .pill-warn { background: rgba(180,83,9,.3); color: #FBB040; }
+  .pill-danger { background: rgba(185,28,28,.3); color: #FC8181; }
+
+  /* IMC */
+  .imc-band {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--blue-light);
+    border: 1px solid var(--blue-mid);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  .imc-val { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--navy); }
+  .imc-cat { color: var(--text-mid); }
+
+  /* RECAP */
+  .recap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 500px) { .recap-grid { grid-template-columns: 1fr; } }
+
+  .recap-item {
+    background: var(--warm);
+    border: 1px solid var(--sand);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .recap-key { font-size: 11px; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+  .recap-val { font-size: 13px; color: var(--text); }
+
+  /* INFO BANNER */
+  .info-banner {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--teal-light);
+    border: 1px solid rgba(13,138,124,.25);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--teal);
+    line-height: 1.5;
+  }
+
+  .info-banner svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* NAVIGATION */
+  .nav-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 14px 24px;
+    z-index: 50;
+    box-shadow: 0 -4px 20px rgba(15,35,64,.08);
+  }
+
+  .nav-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .nav-step-count { font-size: 12px; color: var(--text-soft); font-weight: 500; }
+
+  .btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+  }
+
+  .btn-ghost { background: transparent; color: var(--text-mid); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--warm); border-color: var(--text-mid); }
+
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: var(--blue); }
+
+  .btn-pdf { background: var(--teal); color: #fff; font-size: 15px; padding: 12px 28px; }
+  .btn-pdf:hover { background: #0a6e63; }
+
+  .hidden { display: none !important; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    main { padding: 20px 16px 90px; }
+    .header-inner { padding: 14px 16px; }
+    .step-title { font-size: 22px; }
+    .rgpd-tag { display: none; }
+    .tabs { padding: 0 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9zm0 16c-3.9 0-7-3.1-7-7s3.1-7 7-7 7 3.1 7 7-3.1 7-7 7z" fill="white"/>
+          <path d="M12.5 7H11v6l5.2 3.1.8-1.3-4.5-2.7V7z" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-title">Questionnaire Sommeil</div>
+        <div class="header-sub">Pré-consultation · Polygraphie nocturne</div>
+      </div>
+    </div>
+    <div class="rgpd-tag">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5z" fill="currentColor" opacity=".4"/><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5zm0 2.18l7 3.89V12c0 4.34-3.08 8.42-7 9.68C8.08 20.42 5 16.34 5 12V8.07l7-3.89z" fill="currentColor"/></svg>
+      100% local · RGPD
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:12.5%"></div></div>
+</header>
+
+<div class="tabs-wrap">
+  <div class="tabs" id="tabsEl">
+    <div class="tab active" onclick="goTo(0)">Identité</div>
+    <div class="tab" onclick="goTo(1)">Symptômes</div>
+    <div class="tab" onclick="goTo(2)">Epworth</div>
+    <div class="tab" onclick="goTo(3)">STOP-BANG</div>
+    <div class="tab" onclick="goTo(4)">Antécédents</div>
+    <div class="tab" onclick="goTo(5)">Sommeil</div>
+    <div class="tab" onclick="goTo(6)">Polygraphie</div>
+    <div class="tab" onclick="goTo(7)">Résumé & PDF</div>
+  </div>
+</div>
+
+<main>
+
+  <!-- STEP 0: IDENTITÉ -->
+  <div class="step active" id="s0">
+    <div class="step-header">
+      <div class="step-eyebrow">Étape 1 sur 8</div>
+      <div class="step-title">Identité du patient</div>
+      <div class="step-desc">Informations personnelles et données anthropométriques</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Informations personnelles</div>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="field"><label>Nom</label><input type="text" id="nom" placeholder="Nom de famille"></div>
+        <div class="field"><label>Prénom</label><input type="text" id="prenom" placeholder="Prénom"></div>
+        <div class="field"><label>Date de naissance</label><input type="date" id="ddn"></div>
+        <div class="field"><label>Sexe</label>
+          <select id="sexe">
+            <option value="">— Sélectionner —</option>
+            <option>Homme</option><option>Femme</option><option>Autre / non précisé</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-title">Données anthropométriques</div>
+      <div class="g3" style="margin-bottom:4px">
+        <div class="field"><label>Taille (cm)</label><input type="number" id="taille" placeholder="Ex : 172" min="100" max="230" oninput="calcIMC()"></div>
+        <div class="field"><label>Poids (kg)</label><input type="number" id="poids" placeholder="Ex : 82" min="30" max="300" oninput="calcIMC()"></div>
+        <div class="field"><label>Tour de cou (cm)</label><input type="number" id="tcou" placeholder="Ex : 42" min="25" max="70"><small style="font-size:11px;color:var(--text-soft)">≥40 cm (F) · ≥43 cm (H) = risque</small></div>
+      </div>
+      <div id="imc_out"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Médecin prescripteur</div>
+      <div class="field">
+        <label>Qui vous a adressé pour cette polygraphie ?</label>
+        <div class="chips" id="chip_pres">
+          <label class="chip"><input type="radio" name="pres" value="Médecin traitant">Médecin traitant</label>
+          <label class="chip"><input type="radio" name="pres" value="Cardiologue">Cardiologue</label>
+          <label class="chip"><input type="radio" name="pres" value="Pneumologue">Pneumologue</label>
+          <label class="chip"><input type="radio" name="pres" value="ORL">ORL</label>
+          <label class="chip"><input type="radio" name="pres" value="Autre spécialiste">Autre spécialiste</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: SYMPTÔMES -->
+  <div class="step" id="s1">
+    <div class="step-header">
+      <div class="step-eyebrow">Étape 2 sur 8</div>
+      <div class="step-title">Symptômes & plaintes</div>
+      <div class="step-desc">Cochez tout ce qui vous correspond</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Plaintes principales</div>
+      <div class="chips" id="chip_plaintes">
+        <label class="chip"><input type="checkbox" value="Ronflements">Ronflements</label>
+        <label class="chip"><input type="checkbox" value="Pauses respiratoires observées">Pauses respiratoires</label>
+        <label class="chip"><input type="checkbox" value="Fatigue diurne">Fatigue diurne</label>
+        <label class="chip"><input type="checkbox" value="Somnolence diurne">Somnolence diurne</label>
+        <label class="chip"><input type="checkbox" value="Maux de tête matinaux">Maux de tête matinaux</label>
+        <label class="chip"><input type="checkbox" value="Réveils nocturnes fréquents">Réveils nocturnes</label>
+        <label class="chip"><input type="checkbox" value="Nycturie">Nycturie</label>
+        <label class="chip"><input type="checkbox" value="Difficultés de concentration">Difficultés de concentration</label>
+        <label class="chip"><input type="checkbox" value="Irritabilité">Irritabilité</label>
+        <label class="chip"><input type="checkbox" value="Dépression / anxiété">Dépression / anxiété</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="g2">
+        <div class="field">
+          <label>Durée des symptômes</label>
+          <div class="chips" id="chip_duree">
+            <label class="chip"><input type="radio" name="duree" value="< 6 mois">&lt; 6 mois</label>
+            <label class="chip"><input type="radio" name="duree" value="6 mois – 1 an">6 mois – 1 an</label>
+            <label class="chip"><input type="radio" name="duree" value="1 – 5 ans">1 – 5 ans</label>
+            <label class="chip"><input type="radio" name="duree" value="> 5 ans">&gt; 5 ans</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Pauses observées par le/la partenaire</label>
+          <div class="chips" id="chip_pauses">
+            <label class="chip"><input type="radio" name="pauses" value="Oui, régulièrement">Régulièrement</label>
+            <label class="chip"><input type="radio" name="pauses" value="Oui, occasionnellement">Occasionnellement</label>
+            <label class="chip"><input type="radio" name="pauses" value="Non">Non</label>
+            <label class="chip"><input type="radio" name="pauses" value="Dort seul(e)">Dort seul(e)</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Mode de vie</div>
+      <div class="g2">
+        <div class="field"><label>Tabagisme</label>
+          <div class="chips" id="chip_tabac">
+            <label class="chip"><input type="radio" name="tabac" value="Non-fumeur">Non-fumeur</label>
+            <label class="chip"><input type="radio" name="tabac" value="Ex-fumeur">Ex-fumeur</label>
+            <label class="chip"><input type="radio" name="tabac" value="Fumeur actif">Fumeur actif</label>
+          </div>
+        </div>
+        <div class="field"><label>Consommation d'alcool</label>
+          <div class="chips" id="chip_alcool">
+            <label class="chip"><input type="radio" name="alcool" value="Aucune">Aucune</label>
+            <label class="chip"><input type="radio" name="alcool" value="Occasionnelle">Occasionnelle</label>
+            <label class="chip"><input type="radio" name="alcool" value="Régulière">Régulière</label>
+          </div>
+        </div>
+        <div class="field"><label>Activité physique</label>
+          <div class="chips" id="chip_sport">
+            <label class="chip"><input type="radio" name="sport" value="Sédentaire">Sédentaire</label>
+            <label class="chip"><input type="radio" name="sport" value="Légère">Légère</label>
+            <label class="chip"><input type="radio" name="sport" value="Modérée">Modérée</label>
+            <label class="chip"><input type="radio" name="sport" value="Intensive">Intensive</label>
+          </div>
+        </div>
+        <div class="field"><label>Somnolence au volant</label>
+          <div class="chips" id="chip_volant">
+            <label class="chip"><input type="radio" name="volant" value="Non">Non</label>
+            <label class="chip"><input type="radio" name="volant" value="Parfois">Parfois</label>
+            <label class="chip"><input type="radio" name="volant" value="Souvent">Souvent</label>
+            <label class="chip"><input type="radio" name="volant" value="Ne conduit pas">Ne conduit pas</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: EPWORTH -->
+  <div class="step" id="s2">
+    <div class="step-header">
+      <div class="step-eyebrow">Étape 3 sur 8</div>
+      <div class="step-title">Échelle d'Epworth</div>
+      <div class="step-desc">Probabilité de vous endormir dans chaque situation — <strong>0</strong> = aucune · <strong>1</strong> = faible · <strong>2</strong> = modérée · <strong>3</strong> = forte</div>
+    </div>
+    <div class="card">
+      <table class="ep-table">
+        <thead>
+          <tr>
+            <th class="tl">Situation</th>
+            <th>0</th><th>1</th><th>2</th><th>3</th>
+          </tr>
+        </thead>
+        <tbody id="ep_body"></tbody>
+      </table>
+      <div class="score-card" id="ep_card">
+        <div>
+          <div class="score-label-wrap">Score Epworth</div>
+          <div><span class="score-value" id="ep_val">—</span><span class="score-denom">/24</span></div>
+        </div>
+        <span class="score-pill pill-neutral" id="ep_pill">En attente</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: STOP-BANG -->
+  <div class="step" id="s3">
+    <div class="step-header">
+      <div class="step-eyebrow">Étape 4 sur 8</div>
+      <div class="step-title">Score STOP-BANG</div>
+      <div class="step-desc">Questionnaire de dépistage du syndrome d'apnée obstructive du sommeil — répondez par Oui ou Non</div>
+    </div>
+    <div class="card">
+      <div id="sb_cont"></div>
+      <div class="score-card">
+        <div>
+          <div class="score-label-wrap">Score STOP-BANG</div>
+          <div><span class="score-value" id="sb_val">—</span><span class="score-denom">/8</span></div>
+        </div>
+        <span class="score-pill pill-neutral" id="sb_pill">En attente</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: ANTÉCÉDENTS -->
+  <div class="step" id="s4">
+    <div class="step-header">
+      <div class="step-eyebrow">Étape 5 sur 8</div>
+      <div class="step-title">Antécédents & traitements</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Antécédents cardiovasculaires</div>
+      <div class="chips" id="chip_cardio">
+        <label class="chip"><input type="checkbox" class="atcd" value="HTA">HTA</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="Fibrillation auriculaire">Fibrillation auriculaire</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="Insuffisance cardiaque">Insuffisance cardiaque</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="Coronaropathie">Coronaropathie</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="AVC / AIT">AVC / AIT</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="Aucun">Aucun</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Autres pathologies</div>
+      <div class="chips" id="chip_patho">
+        <label class="chip"><input type="checkbox" class="atcd" value="Diabète">Diabète</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="Obésité (IMC > 30)">Obésité</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="Hypothyroïdie">Hypothyroïdie</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="BPCO / Asthme">BPCO / Asthme</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="Dépression">Dépression</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="RGO">RGO</label>
+        <label class="chip"><input type="checkbox" class="atcd" value="Syndrome des jambes sans repos">SJSR</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Traitements</div>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="field">
+          <label>Traitement CPAP / PPC antérieur ?</label>
+          <div class="chips" id="chip_cpap">
+            <label class="chip"><input type="radio" name="cpap" value="Oui">Oui</label>
+            <label class="chip"><input type="radio" name="cpap" value="Non">Non</label>
+          </div>
+        </div>
+        <div class="field" id="cpap_det_wrap" style="display:none">
+          <label>Détails CPAP</label>
+          <input type="text" id="cpap_det" placeholder="Durée, tolérance...">
+        </div>
+        <div class="field">
+          <label>Chirurgie ORL / maxillo-faciale ?</label>
+          <div class="chips" id="chip_corl">
+            <label class="chip"><input type="radio" name="corl" value="Oui">Oui</label>
+            <label class="chip"><input type="radio" name="corl" value="Non">Non</label>
+          </div>
+        </div>
+        <div class="field" id="corl_det_wrap" style="display:none">
+          <label>Type d'intervention</label>
+          <input type="text" id="corl_det" placeholder="Ex : amygdalectomie...">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label>Médicaments actuels</label>
+          <textarea id="meds" placeholder="Ex : Amlodipine 5 mg, Metformine..."></textarea>
+        </div>
+        <div class="field">
+          <label>Somnifères / hypnotiques ?</label>
+          <div class="chips" id="chip_hypno" style="margin-bottom:8px">
+            <label class="chip"><input type="radio" name="hypno" value="Oui">Oui</label>
+            <label class="chip"><input type="radio" name="hypno" value="Non">Non</label>
+          </div>
+          <input type="text" id="hypno_det" placeholder="Précisez si oui" style="display:none">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: SOMMEIL -->
+  <div class="step" id="s5">
+    <div class="step-header">
+      <div class="step-eyebrow">Étape 6 sur 8</div>
+      <div class="step-title">Habitudes de sommeil</div>
+    </div>
+    <div class="card">
+      <div class="g3" style="margin-bottom:20px">
+        <div class="field"><label>Heure de coucher</label><input type="time" id="coucher"></div>
+        <div class="field"><label>Heure de lever</label><input type="time" id="lever"></div>
+        <div class="field"><label>Durée estimée (h)</label><input type="number" id="dsommeil" placeholder="Ex : 6.5" min="1" max="14" step="0.5"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Qualité subjective du sommeil</label>
+          <div class="chips" id="chip_qualite">
+            <label class="chip"><input type="radio" name="qualite" value="Très mauvaise">Très mauvaise</label>
+            <label class="chip"><input type="radio" name="qualite" value="Mauvaise">Mauvaise</label>
+            <label class="chip"><input type="radio" name="qualite" value="Moyenne">Moyenne</label>
+            <label class="chip"><input type="radio" name="qualite" value="Bonne">Bonne</label>
+            <label class="chip"><input type="radio" name="qualite" value="Très bonne">Très bonne</label>
+          </div>
+        </div>
+        <div class="field"><label>Position habituelle</label>
+          <div class="chips" id="chip_pos">
+            <label class="chip"><input type="radio" name="pos" value="Sur le dos">Sur le dos</label>
+            <label class="chip"><input type="radio" name="pos" value="Sur le côté">Sur le côté</label>
+            <label class="chip"><input type="radio" name="pos" value="Sur le ventre">Sur le ventre</label>
+            <label class="chip"><input type="radio" name="pos" value="Variable">Variable</label>
+          </div>
+        </div>
+        <div class="field"><label>Siestes diurnes</label>
+          <div class="chips" id="chip_siestes">
+            <label class="chip"><input type="radio" name="siestes" value="Jamais">Jamais</label>
+            <label class="chip"><input type="radio" name="siestes" value="Occasionnelles">Occasionnelles</label>
+            <label class="chip"><input type="radio" name="siestes" value="Régulières">Régulières</label>
+            <label class="chip"><input type="radio" name="siestes" value="Quotidiennes">Quotidiennes</label>
+          </div>
+        </div>
+        <div class="field"><label>Rythme professionnel</label>
+          <div class="chips" id="chip_rythme">
+            <label class="chip"><input type="radio" name="rythme" value="Travail de jour">Jour</label>
+            <label class="chip"><input type="radio" name="rythme" value="Travail posté / nuit">Posté / nuit</label>
+            <label class="chip"><input type="radio" name="rythme" value="Retraité">Retraité</label>
+            <label class="chip"><input type="radio" name="rythme" value="Sans emploi">Sans emploi</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: POLYGRAPHIE -->
+  <div class="step" id="s6">
+    <div class="step-header">
+      <div class="step-eyebrow">Étape 7 sur 8</div>
+      <div class="step-title">Polygraphie nocturne</div>
+      <div class="step-desc">Informations sur l'enregistrement réalisé à domicile</div>
+    </div>
+    <div class="card">
+      <div class="g2" style="margin-bottom:20px">
+        <div class="field"><label>Date de la polygraphie</label><input type="date" id="dpoly"></div>
+        <div class="field"><label>Lieu / prestataire</label><input type="text" id="lpoly" placeholder="Ex : à domicile, Prestataire X"></div>
+      </div>
+      <div class="field" style="margin-bottom:16px">
+        <label>La nuit était-elle représentative de votre sommeil habituel ?</label>
+        <div class="chips" id="chip_nrepr">
+          <label class="chip"><input type="radio" name="nrepr" value="Oui, tout à fait">Oui, tout à fait</label>
+          <label class="chip"><input type="radio" name="nrepr" value="Plutôt oui">Plutôt oui</label>
+          <label class="chip"><input type="radio" name="nrepr" value="Plutôt non">Plutôt non</label>
+          <label class="chip"><input type="radio" name="nrepr" value="Non, atypique">Non, atypique</label>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:16px">
+        <label>Difficultés techniques lors de l'enregistrement ?</label>
+        <div class="chips" id="chip_pbpoly">
+          <label class="chip"><input type="radio" name="pbpoly" value="Aucune">Aucune</label>
+          <label class="chip"><input type="radio" name="pbpoly" value="Capteur mal positionné">Capteur mal positionné</label>
+          <label class="chip"><input type="radio" name="pbpoly" value="Mauvaise nuit">Mauvaise nuit</label>
+          <label class="chip"><input type="radio" name="pbpoly" value="Autres">Autres</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Remarques sur la nuit d'enregistrement</label>
+        <textarea id="rpoly" placeholder="Ex : j'ai bu de l'alcool ce soir-là, réveils fréquents..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7: RÉSUMÉ -->
+  <div class="step" id="s7">
+    <div class="step-header">
+      <div class="step-eyebrow">Étape 8 sur 8</div>
+      <div class="step-title">Résumé & PDF</div>
+      <div class="step-desc">Vérifiez vos informations, ajoutez vos questions, puis générez le PDF</div>
+    </div>
+
+    <div class="info-banner">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5z" fill="currentColor" opacity=".3"/><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5zm0 2.18l7 3.89V12c0 4.34-3.08 8.42-7 9.68C8.08 20.42 5 16.34 5 12V8.07l7-3.89z" fill="currentColor"/><path d="M10.09 13.49l-1.58-1.58L7.1 13.32l2.99 2.99 5.8-5.8-1.41-1.42-4.39 4.4z" fill="currentColor"/></svg>
+      <span><strong>Données protégées :</strong> Ce formulaire fonctionne entièrement dans votre navigateur. Aucune donnée n'est transmise sur internet. Le PDF est généré localement et vous appartient.</span>
+    </div>
+
+    <div class="recap-grid" id="recap_grid"></div>
+
+    <div class="card">
+      <div class="field">
+        <label>Vos questions pour le médecin du sommeil</label>
+        <textarea id="qpatient" placeholder="Notez ici vos questions ou informations importantes à transmettre au médecin..."></textarea>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="nav-bar">
+  <div class="nav-inner">
+    <button class="btn btn-ghost" id="btnPrev" onclick="nav(-1)" style="visibility:hidden">← Précédent</button>
+    <span class="nav-step-count" id="stepCount">1 / 8</span>
+    <button class="btn btn-primary" id="btnNext" onclick="nav(1)">Suivant →</button>
+  </div>
+</div>
+
+<script>
+const ESIT = ["Assis en lisant","En regardant la télévision","Assis inactif dans un lieu public","Passager en voiture (1h sans arrêt)","Allongé pour se reposer l'après-midi","Assis en parlant avec quelqu'un","Assis calmement après un repas sans alcool","Dans une voiture arrêtée quelques minutes"];
+const SBQ = [{id:"sb_s",l:"S",q:"Ronflez-vous fort (entendu à travers une porte fermée) ?"},{id:"sb_t",l:"T",q:"Vous sentez-vous souvent fatigué, épuisé ou somnolent pendant la journée ?"},{id:"sb_o",l:"O",q:"Quelqu'un a-t-il observé que vous arrêtez de respirer pendant votre sommeil ?"},{id:"sb_p",l:"P",q:"Avez-vous (ou êtes-vous traité pour) de l'hypertension artérielle ?"},{id:"sb_b",l:"B",q:"IMC supérieur à 35 ?"},{id:"sb_a",l:"A",q:"Âge supérieur à 50 ans ?"},{id:"sb_n",l:"N",q:"Tour de cou > 40 cm (femme) ou > 43 cm (homme) ?"},{id:"sb_g",l:"G",q:"Sexe masculin ?"}];
+let cur = 0;
+
+// Build Epworth
+function buildEpworth() {
+  const tb = document.getElementById('ep_body');
+  ESIT.forEach((s, i) => {
+    const tr = document.createElement('tr');
+    let h = `<td class="sit">${s}</td>`;
+    for (let v = 0; v <= 3; v++) {
+      h += `<td class="sc"><button type="button" class="score-btn" data-ep="${i}" data-val="${v}" onclick="selEp(${i},${v},this)">${v}</button></td>`;
+    }
+    tr.innerHTML = h;
+    tb.appendChild(tr);
+  });
+}
+
+function selEp(row, val, btn) {
+  document.querySelectorAll(`.score-btn[data-ep="${row}"]`).forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  updateEpScore();
+}
+
+function updateEpScore() {
+  let sc = 0, ok = true;
+  ESIT.forEach((_, i) => {
+    const sel = document.querySelector(`.score-btn[data-ep="${i}"].sel`);
+    if (sel) sc += +sel.dataset.val; else ok = false;
+  });
+  const v = document.getElementById('ep_val'), p = document.getElementById('ep_pill');
+  if (ok) {
+    v.textContent = sc;
+    if (sc < 8) { p.textContent = 'Normal'; p.className = 'score-pill pill-ok'; }
+    else if (sc < 11) { p.textContent = 'Somnolence légère'; p.className = 'score-pill pill-warn'; }
+    else if (sc < 16) { p.textContent = 'Somnolence modérée'; p.className = 'score-pill pill-warn'; }
+    else { p.textContent = 'Somnolence sévère'; p.className = 'score-pill pill-danger'; }
+  } else { v.textContent = '—'; p.textContent = 'En attente'; p.className = 'score-pill pill-neutral'; }
+}
+
+// Build STOP-BANG
+function buildSB() {
+  const c = document.getElementById('sb_cont');
+  SBQ.forEach(q => {
+    const d = document.createElement('div');
+    d.className = 'sb-row';
+    d.innerHTML = `<span class="sb-label"><span class="sb-letter">${q.l}</span>${q.q}</span><div class="chips"><label class="chip"><input type="radio" name="${q.id}" value="1" onchange="updSB()">Oui</label><label class="chip"><input type="radio" name="${q.id}" value="0" onchange="updSB()">Non</label></div>`;
+    c.appendChild(d);
+  });
+  // Apply chip behavior to SB chips
+  c.querySelectorAll('.chip input').forEach(inp => inp.addEventListener('change', applyChips));
+}
+
+function updSB() {
+  let sc = 0, ok = true;
+  SBQ.forEach(q => { const c = document.querySelector(`input[name="${q.id}"]:checked`); if (c) sc += +c.value; else ok = false; });
+  const v = document.getElementById('sb_val'), p = document.getElementById('sb_pill');
+  if (ok) {
+    v.textContent = sc;
+    if (sc <= 2) { p.textContent = 'Risque faible'; p.className = 'score-pill pill-ok'; }
+    else if (sc <= 4) { p.textContent = 'Risque intermédiaire'; p.className = 'score-pill pill-warn'; }
+    else { p.textContent = 'Risque élevé'; p.className = 'score-pill pill-danger'; }
+  } else { v.textContent = '—'; p.textContent = 'En attente'; p.className = 'score-pill pill-neutral'; }
+}
+
+// Chip selection visual
+function applyChips() {
+  document.querySelectorAll('.chip').forEach(chip => {
+    const inp = chip.querySelector('input');
+    if (!inp) return;
+    chip.classList.toggle('selected', inp.checked);
+  });
+}
+
+document.addEventListener('change', applyChips);
+
+// IMC
+function calcIMC() {
+  const t = +document.getElementById('taille').value, p = +document.getElementById('poids').value;
+  const o = document.getElementById('imc_out');
+  if (t > 0 && p > 0) {
+    const imc = (p / ((t / 100) ** 2)).toFixed(1);
+    let cat = imc < 18.5 ? 'Insuffisance pondérale' : imc < 25 ? 'Poids normal' : imc < 30 ? 'Surpoids' : imc < 35 ? 'Obésité modérée' : imc < 40 ? 'Obésité sévère' : 'Obésité morbide';
+    o.innerHTML = `<div class="imc-band"><span class="imc-val">${imc} kg/m²</span><span class="imc-cat">${cat}</span></div>`;
+  } else o.innerHTML = '';
+}
+
+// Conditional fields
+document.addEventListener('change', e => {
+  const n = e.target.name;
+  if (n === 'cpap') document.getElementById('cpap_det_wrap').style.display = e.target.value === 'Oui' ? 'block' : 'none';
+  if (n === 'corl') document.getElementById('corl_det_wrap').style.display = e.target.value === 'Oui' ? 'block' : 'none';
+  if (n === 'hypno') document.getElementById('hypno_det').style.display = e.target.value === 'Oui' ? 'block' : 'none';
+});
+
+// NAVIGATION
+function goTo(n) {
+  if (n === 7) buildRecap();
+  document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i === n));
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach((t, i) => {
+    t.classList.remove('active', 'done');
+    if (i === n) t.classList.add('active');
+    else if (i < n) t.classList.add('done');
+  });
+  cur = n;
+  document.getElementById('btnPrev').style.visibility = n === 0 ? 'hidden' : 'visible';
+  document.getElementById('stepCount').textContent = (n + 1) + ' / 8';
+  document.getElementById('progFill').style.width = ((n + 1) / 8 * 100) + '%';
+  const nb = document.getElementById('btnNext');
+  if (n === 7) { nb.textContent = ''; nb.innerHTML = '⬇ Télécharger le PDF'; nb.className = 'btn btn-pdf'; nb.onclick = generatePDF; }
+  else { nb.textContent = 'Suivant →'; nb.className = 'btn btn-primary'; nb.onclick = () => nav(1); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nav(d) { goTo(Math.max(0, Math.min(7, cur + d))); }
+
+// Helpers
+function R(name) { return document.querySelector(`input[name="${name}"]:checked`)?.value || '—'; }
+function CB(sel) { const c = [...document.querySelectorAll(`${sel}:checked`)]; return c.length ? c.map(x => x.value).join(', ') : '—'; }
+function V(id) { return document.getElementById(id)?.value || '—'; }
+
+function buildRecap() {
+  const t = +V('taille'), p = +V('poids');
+  const imc = t && p ? (p / ((t / 100) ** 2)).toFixed(1) + ' kg/m²' : '—';
+  let epN = 0, epOk = true;
+  ESIT.forEach((_, i) => { const s = document.querySelector(`.score-btn[data-ep="${i}"].sel`); if (s) epN += +s.dataset.val; else epOk = false; });
+  let sbN = 0, sbOk = true;
+  SBQ.forEach(q => { const c = document.querySelector(`input[name="${q.id}"]:checked`); if (c) sbN += +c.value; else sbOk = false; });
+  const items = [
+    ['Patient', V('nom') + ' ' + V('prenom')],
+    ['Date de naissance', V('ddn') ? new Date(V('ddn')).toLocaleDateString('fr-FR') : '—'],
+    ['Sexe / IMC', V('sexe') + ' · ' + imc],
+    ['Prescripteur', R('pres')],
+    ['Durée symptômes', R('duree')],
+    ['Score Epworth', epOk ? epN + '/24 — ' + document.getElementById('ep_pill').textContent : 'Non complété'],
+    ['Score STOP-BANG', sbOk ? sbN + '/8 — ' + document.getElementById('sb_pill').textContent : 'Non complété'],
+    ['Qualité sommeil', R('qualite')],
+    ['Position habituelle', R('pos')],
+    ['Polygraphie le', V('dpoly') ? new Date(V('dpoly')).toLocaleDateString('fr-FR') : '—'],
+    ['Nuit représentative', R('nrepr')],
+    ['Difficultés techniques', R('pbpoly')]
+  ];
+  document.getElementById('recap_grid').innerHTML = items.map(([k, v]) => `<div class="recap-item"><div class="recap-key">${k}</div><div class="recap-val">${v}</div></div>`).join('');
+}
+
+// PDF GENERATION
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  if (!jsPDF) { alert('Bibliothèque PDF non disponible, réessayez.'); return; }
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, M = 15, cW = W - 2 * M;
+  let y = 18;
+
+  function chk() { if (y > 272) { doc.addPage(); y = 18; } }
+  function hd(t) {
+    chk(); y += 2;
+    doc.setFillColor(240, 246, 255); doc.roundedRect(M, y - 4, cW, 10, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(26, 95, 168);
+    doc.text(t.toUpperCase(), M + 4, y + 2); y += 10;
+  }
+  function row(lbl, val) {
+    chk();
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(100, 110, 120);
+    doc.text(lbl + ' :', M + 2, y);
+    doc.setTextColor(25, 25, 45);
+    const ls = doc.splitTextToSize(String(val || '—'), cW - 46);
+    doc.text(ls, M + 46, y);
+    y += ls.length * 4.5 + 1;
+  }
+  function sp() { y += 4; }
+
+  // Header
+  doc.setFillColor(15, 35, 64); doc.rect(0, 0, W, 22, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(255, 255, 255);
+  doc.text('Questionnaire de pré-consultation — Apnée du sommeil', M, 12);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(160, 185, 220);
+  doc.text('Consultation télémédecine · Médecine du sommeil', M, 18);
+  doc.setTextColor(120, 150, 190); doc.text('Généré le ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }), W - M, 18, { align: 'right' });
+  y = 30;
+
+  const t = +V('taille'), p = +V('poids');
+  const imc = t && p ? (p / ((t / 100) ** 2)).toFixed(1) + ' kg/m²' : '—';
+
+  hd('1. Identité du patient');
+  row('Nom', V('nom')); row('Prénom', V('prenom'));
+  row('Date de naissance', V('ddn') ? new Date(V('ddn')).toLocaleDateString('fr-FR') : '—');
+  row('Sexe', V('sexe')); row('Taille / Poids', (V('taille') || '—') + ' cm / ' + (V('poids') || '—') + ' kg');
+  row('IMC', imc); row('Tour de cou', V('tcou') !== '—' ? V('tcou') + ' cm' : '—');
+  row('Prescripteur', R('pres')); sp();
+
+  hd('2. Symptômes et mode de vie');
+  row('Plaintes', CB('#chip_plaintes input[type="checkbox"]'));
+  row('Durée', R('duree')); row('Pauses observées', R('pauses'));
+  row('Tabagisme', R('tabac')); row('Alcool', R('alcool'));
+  row('Activité physique', R('sport')); row('Somnolence au volant', R('volant')); sp();
+
+  let epN = 0, epOk = true;
+  ESIT.forEach((_, i) => { const s = document.querySelector(`.score-btn[data-ep="${i}"].sel`); if (s) epN += +s.dataset.val; else epOk = false; });
+  hd('3. Échelle de somnolence d\'Epworth');
+  row('Score', epOk ? epN + '/24 — ' + document.getElementById('ep_pill').textContent : 'Non complété'); sp();
+
+  let sbN = 0, sbOk = true;
+  SBQ.forEach(q => { const c = document.querySelector(`input[name="${q.id}"]:checked`); if (c) sbN += +c.value; else sbOk = false; });
+  hd('4. Score STOP-BANG');
+  row('Score', sbOk ? sbN + '/8 — ' + document.getElementById('sb_pill').textContent : 'Non complété'); sp();
+
+  hd('5. Antécédents et traitements');
+  row('Cardiovasculaires', CB('.atcd')); row('CPAP antérieur', R('cpap'));
+  if (V('cpap_det') !== '—') row('Détails CPAP', V('cpap_det'));
+  row('Chirurgie ORL', R('corl'));
+  if (V('corl_det') !== '—') row('Détails chirurgie', V('corl_det'));
+  row('Médicaments', V('meds')); row('Hypnotiques', R('hypno'));
+  if (V('hypno_det') !== '—') row('Détails', V('hypno_det')); sp();
+
+  hd('6. Habitudes de sommeil');
+  row('Coucher / Lever', (V('coucher') || '—') + ' / ' + (V('lever') || '—'));
+  row('Durée estimée', (V('dsommeil') || '—') + ' h');
+  row('Qualité', R('qualite')); row('Position', R('pos'));
+  row('Siestes', R('siestes')); row('Rythme', R('rythme')); sp();
+
+  hd('7. Polygraphie nocturne');
+  row('Date', V('dpoly') ? new Date(V('dpoly')).toLocaleDateString('fr-FR') : '—');
+  row('Lieu', V('lpoly')); row('Nuit représentative', R('nrepr'));
+  row('Difficultés', R('pbpoly'));
+  if (V('rpoly') !== '—') row('Remarques', V('rpoly')); sp();
+
+  if (V('qpatient') !== '—') { hd('8. Questions du patient'); row('Questions', V('qpatient')); sp(); }
+
+  // Footer
+  const pages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(7); doc.setTextColor(170, 180, 195);
+    doc.text('Données générées localement · Aucune transmission internet · Conforme RGPD · Usage médical exclusif', M, 290);
+    doc.text('Page ' + i + ' / ' + pages, W - M, 290, { align: 'right' });
+  }
+
+  const fname = (V('prenom') + '_' + V('nom')).toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') || 'patient';
+  doc.save('questionnaire_apnee_' + fname + '.pdf');
+}
+
+buildEpworth();
+buildSB();
+goTo(0);
+</script>
+</body>
+</html>
